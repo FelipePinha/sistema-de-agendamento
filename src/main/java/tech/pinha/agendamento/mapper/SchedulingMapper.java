@@ -2,7 +2,7 @@ package tech.pinha.agendamento.mapper;
 
 import tech.pinha.agendamento.dto.CreateSchedulingRequest;
 import tech.pinha.agendamento.dto.SchedulingResponse;
-import tech.pinha.agendamento.dto.UpdateSchedulingDTO;
+import tech.pinha.agendamento.dto.UpdateSchedulingRequest;
 import tech.pinha.agendamento.model.Scheduling;
 import tech.pinha.agendamento.model.SchedulingStatus;
 
@@ -23,7 +23,7 @@ public class SchedulingMapper {
                 .build();
     }
 
-    public static void merge(Scheduling model, UpdateSchedulingDTO request) {
+    public static void merge(Scheduling model, UpdateSchedulingRequest request) {
         if(request.title() != null) {
             model.setTitle(request.title());
         }

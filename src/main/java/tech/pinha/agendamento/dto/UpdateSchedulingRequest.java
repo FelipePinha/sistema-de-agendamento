@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
 
-public record UpdateSchedulingDTO(
+public record UpdateSchedulingRequest(
         @Size(max = 120)
         String title,
 

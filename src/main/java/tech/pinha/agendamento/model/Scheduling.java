@@ -34,7 +34,7 @@ public class Scheduling {
     @Column(nullable = false, length = 20)
     private SchedulingStatus status;
 
-    @Column(nullable = false, length = 80)
+    @Column(name = "\"user\"", nullable = false, length = 80)
     private String user;
 
     @Column(name = "created_at", nullable = false)
@@ -43,4 +43,9 @@ public class Scheduling {
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
 
+    public void validateDates() {
+        if (start.isAfter(end)) {
+            throw new RuntimeException("Start date cannot be after end date");
+        }
+    }
 }
