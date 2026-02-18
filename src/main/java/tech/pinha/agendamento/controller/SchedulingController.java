@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import tech.pinha.agendamento.dto.CreateSchedulingRequest;
 import tech.pinha.agendamento.dto.SchedulingResponse;
+import tech.pinha.agendamento.dto.UpdateSchedulingRequest;
 import tech.pinha.agendamento.service.SchedulingService;
 
 import java.util.UUID;
@@ -40,6 +41,13 @@ public class SchedulingController {
     @GetMapping("/{id}")
     public ResponseEntity<SchedulingResponse> schedulingById(@PathVariable UUID id) {
         var schedule = schedulingService.getSchedulingById(id);
+
+        return ResponseEntity.ok(schedule);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<SchedulingResponse> update(@PathVariable UUID id, @RequestBody UpdateSchedulingRequest request) {
+        var schedule = schedulingService.update(id, request);
 
         return ResponseEntity.ok(schedule);
     }

@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tech.pinha.agendamento.dto.CreateSchedulingRequest;
 import tech.pinha.agendamento.dto.SchedulingResponse;
+import tech.pinha.agendamento.dto.UpdateSchedulingRequest;
 import tech.pinha.agendamento.mapper.SchedulingMapper;
 import tech.pinha.agendamento.repository.SchedulingRepository;
 
@@ -41,16 +42,30 @@ public class SchedulingService {
                 .map(SchedulingMapper::toResponse);
     }
 
-    private void validateDateRange(LocalDateTime startDate, LocalDateTime endDate) {
-        if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
-            throw new RuntimeException("Invalid date range: Start date cannot be after end date");
-        }
-    }
-
     public SchedulingResponse getSchedulingById(UUID id) {
         var schedule = schedulingRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Scheduling not found"));
 
         return SchedulingMapper.toResponse(schedule);
+    }
+
+    @Transactional
+    public SchedulingResponse update(UUID id, UpdateSchedulingRequest request) {
+        var schedule = schedulingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Scheduling not found"));
+
+        SchedulingMapper.merge(schedule, request);
+
+        validateDateRange(schedule.getStart(), schedule.getEnd());
+
+        var response = schedulingRepository.save(schedule);
+
+        return SchedulingMapper.toResponse(response);
+    }
+
+    private void validateDateRange(LocalDateTime startDate, LocalDateTime endDate) {
+        if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
+            throw new RuntimeException("Invalid date range: Start date cannot be after end date");
+        }
     }
 }
