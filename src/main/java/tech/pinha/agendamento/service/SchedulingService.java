@@ -1,10 +1,16 @@
 package tech.pinha.agendamento.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tech.pinha.agendamento.dto.CreateSchedulingRequest;
 import tech.pinha.agendamento.dto.SchedulingResponse;
 import tech.pinha.agendamento.mapper.SchedulingMapper;
 import tech.pinha.agendamento.repository.SchedulingRepository;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 public class SchedulingService {
@@ -15,6 +21,7 @@ public class SchedulingService {
         this.schedulingRepository = schedulingRepository;
     }
 
+    @Transactional
     public SchedulingResponse create(CreateSchedulingRequest request) {
         var isDateAvailable = schedulingRepository.isDateAvailable(request.start(), request.end());
 
@@ -22,11 +29,28 @@ public class SchedulingService {
             throw new RuntimeException("Date is not available");
         }
 
+        validateDateRange(request.start(), request.end());
+
         var scheduling = SchedulingMapper.toEntity(request);
-
-        scheduling.validateDates();
-
         var newScheduling = schedulingRepository.save(scheduling);
         return SchedulingMapper.toResponse(newScheduling);
+    }
+
+    public Page<SchedulingResponse> getAllSchedules(Pageable pageable) {
+        return schedulingRepository.findAll(pageable)
+                .map(SchedulingMapper::toResponse);
+    }
+
+    private void validateDateRange(LocalDateTime startDate, LocalDateTime endDate) {
+        if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
+            throw new RuntimeException("Invalid date range: Start date cannot be after end date");
+        }
+    }
+
+    public SchedulingResponse getSchedulingById(UUID id) {
+        var schedule = schedulingRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Scheduling not found"));
+
+        return SchedulingMapper.toResponse(schedule);
     }
 }
