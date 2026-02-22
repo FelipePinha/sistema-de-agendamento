@@ -42,8 +42,6 @@ Retorna uma lista paginada de agendamentos. É possível filtrar pelo status.
 *   **Parâmetros (Query):**
     *   `page`: Número da página (padrão 0)
     *   `size`: Itens por página (padrão 10)
-    *   `status`: Filtro opcional (`AGENDADO`, `CONCLUIDO`, `CANCELADO`)
-*   **Exemplo:** `GET /schedule?page=0&size=10&status=AGENDADO`
 *   **Resposta:** Retorna uma lista paginada de agendamentos.
 
 ### 3. Buscar Agendamento por ID
@@ -51,7 +49,6 @@ Retorna uma lista paginada de agendamentos. É possível filtrar pelo status.
 Recupera os detalhes de um agendamento específico.
 
 *   **Rota:** `GET /schedule/{id}`
-*   **Exemplo:** `GET /schedule/550e8400-e29b-41d4-a716-446655440000`
 *   **Resposta:** Retorna o objeto do agendamento.
 
 ### 4. Atualizar Agendamento
