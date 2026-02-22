@@ -7,10 +7,10 @@ import org.springframework.transaction.annotation.Transactional;
 import tech.pinha.agendamento.dto.CreateSchedulingRequest;
 import tech.pinha.agendamento.dto.SchedulingResponse;
 import tech.pinha.agendamento.dto.UpdateSchedulingRequest;
-import tech.pinha.agendamento.exception.DateNotAvailableException;
-import tech.pinha.agendamento.exception.InvalidDateRangeException;
-import tech.pinha.agendamento.exception.SchedulingNotFoundException;
+import tech.pinha.agendamento.exception.*;
 import tech.pinha.agendamento.mapper.SchedulingMapper;
+import tech.pinha.agendamento.model.Scheduling;
+import tech.pinha.agendamento.model.SchedulingStatus;
 import tech.pinha.agendamento.repository.SchedulingRepository;
 
 import java.time.LocalDateTime;
@@ -72,6 +72,31 @@ public class SchedulingService {
         return SchedulingMapper.toResponse(response);
     }
 
+    @Transactional
+    public SchedulingResponse conclude(UUID id) {
+        var schedule = schedulingRepository.findById(id)
+                .orElseThrow(SchedulingNotFoundException::new);
+
+        validateConclusion(schedule);
+        validateStatusChange(schedule);
+
+        schedule.setStatus(SchedulingStatus.CONCLUIDO);
+        schedulingRepository.save(schedule);
+        return SchedulingMapper.toResponse(schedule);
+    }
+
+    @Transactional
+    public SchedulingResponse cancel(UUID id) {
+        var schedule = schedulingRepository.findById(id)
+                .orElseThrow(SchedulingNotFoundException::new);
+
+        validateStatusChange(schedule);
+
+        schedule.setStatus(SchedulingStatus.CANCELADO);
+        schedulingRepository.save(schedule);
+        return SchedulingMapper.toResponse(schedule);
+    }
+
     private boolean existsConflict(LocalDateTime start, LocalDateTime end, String user, UUID ignoredId) {
         return schedulingRepository.findConflictingSchedule(
                 start,
@@ -84,6 +109,18 @@ public class SchedulingService {
     private void validateDateRange(LocalDateTime startDate, LocalDateTime endDate) {
         if (startDate == null || endDate == null || startDate.isAfter(endDate)) {
             throw new InvalidDateRangeException();
+        }
+    }
+
+    private void validateStatusChange(Scheduling schedule) {
+        if(!schedule.getStatus().equals(SchedulingStatus.AGENDADO)) {
+            throw new InvalidStatusChangeException();
+        }
+    }
+
+    private void validateConclusion(Scheduling schedule) {
+        if(!schedule.getEnd().isBefore(LocalDateTime.now())) {
+            throw new SchedulingCompletionException();
         }
     }
 }

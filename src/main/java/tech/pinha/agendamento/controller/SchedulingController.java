@@ -51,4 +51,18 @@ public class SchedulingController {
 
         return ResponseEntity.ok(schedule);
     }
+
+    @PatchMapping("/{id}/conclude")
+    public ResponseEntity<SchedulingResponse> conclude(@PathVariable UUID id) {
+        var schedule = schedulingService.conclude(id);
+
+        return ResponseEntity.ok(schedule);
+    }
+
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<SchedulingResponse> cancel(@PathVariable UUID id) {
+        var schedule = schedulingService.cancel(id);
+
+        return ResponseEntity.ok(schedule);
+    }
 }
